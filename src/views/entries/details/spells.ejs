@@ -1,0 +1,16 @@
+<% const school = entry.category_name + (entry.category_is_other ? ' (custom)' : ''); %>
+<% const comps = [entry.verbal && 'V', entry.somatic && 'S', entry.material && `M (${entry.material})`].filter(Boolean); %>
+
+<p class="card-meta">
+  <%= entry.level === 0 ? `${school} cantrip` : `${spellLevels[entry.level].label} ${school}` %>
+</p>
+<dl class="stat-list">
+  <dt>Casting time</dt><dd><%= entry.casting_time %><%= entry.ritual ? ' (ritual)' : '' %></dd>
+  <dt>Range</dt><dd><%= entry.range_text %></dd>
+  <dt>Components</dt><dd><%= comps.join(', ') || 'None' %></dd>
+  <dt>Duration</dt><dd><%= entry.concentration ? 'Concentration, up to ' : '' %><%= entry.duration %></dd>
+</dl>
+<% if (entry.higher_levels) { %>
+  <h2>At higher levels</h2>
+  <p class="prose-text"><%= entry.higher_levels %></p>
+<% } %>

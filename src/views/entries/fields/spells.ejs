@@ -1,0 +1,37 @@
+<label for="level">Level</label>
+<select id="level" name="level">
+  <option value="">Choose…</option>
+  <% spellLevels.forEach((l) => { %>
+    <option value="<%= l.value %>" <%= String(values.level ?? '') === String(l.value) ? 'selected' : '' %>><%= l.label %></option>
+  <% }) %>
+</select>
+<%- include('../../partials/fieldError', { field: 'level' }) %>
+
+<%- include('../../partials/categorySelect', { field: 'school_id', otherField: 'school_other', label: 'School' }) %>
+
+<label for="casting_time">Casting time</label>
+<input id="casting_time" name="casting_time" type="text" maxlength="50" placeholder="1 action" value="<%= values.casting_time || '' %>">
+<%- include('../../partials/fieldError', { field: 'casting_time' }) %>
+
+<label for="range_text">Range</label>
+<input id="range_text" name="range_text" type="text" maxlength="50" placeholder="60 feet" value="<%= values.range_text || '' %>">
+<%- include('../../partials/fieldError', { field: 'range_text' }) %>
+
+<label for="duration">Duration</label>
+<input id="duration" name="duration" type="text" maxlength="50" placeholder="1 minute" value="<%= values.duration || '' %>">
+<%- include('../../partials/fieldError', { field: 'duration' }) %>
+
+<div class="checkbox-row">
+  <label><input type="checkbox" name="verbal" <%= values.verbal ? 'checked' : '' %>> Verbal</label>
+  <label><input type="checkbox" name="somatic" <%= values.somatic ? 'checked' : '' %>> Somatic</label>
+  <label><input type="checkbox" name="concentration" <%= values.concentration ? 'checked' : '' %>> Concentration</label>
+  <label><input type="checkbox" name="ritual" <%= values.ritual ? 'checked' : '' %>> Ritual</label>
+</div>
+
+<label for="material">Material components (leave blank if none)</label>
+<input id="material" name="material" type="text" maxlength="200" value="<%= values.material || '' %>">
+<%- include('../../partials/fieldError', { field: 'material' }) %>
+
+<label for="higher_levels">At higher levels (optional)</label>
+<textarea id="higher_levels" name="higher_levels" rows="3"><%= values.higher_levels || '' %></textarea>
+<%- include('../../partials/fieldError', { field: 'higher_levels' }) %>

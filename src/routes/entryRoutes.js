@@ -1,0 +1,17 @@
+import express from 'express';
+import { requireLogin } from '../middleware/auth.js';
+import { handleValidation } from '../middleware/validators/handleValidation.js';
+import { runEntryRules } from '../middleware/validators/entryValidators.js';
+import { validateEntryType, loadEntry, canViewEntry, entryFormLocals } from '../middleware/entries.js';
+import * as entries from '../controllers/entryController.js';
+
+const router = express.Router();
+
+router.param('type', validateEntryType);
+
+router.get('/:type/new', requireLogin, entryFormLocals, entries.newForm);
+router.post('/:type', requireLogin, entryFormLocals, runEntryRules,
+  handleValidation('entries/form'), entries.create);
+router.get('/:type/:id', loadEntry, canViewEntry, entries.show);
+
+export default router;
