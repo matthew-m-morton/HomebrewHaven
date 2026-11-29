@@ -1,5 +1,6 @@
 import { body } from 'express-validator';
 import { categoryExists } from '../../models/categoryModel.js';
+import { RARITIES } from '../../utils/entryOptions.js';
 
 const text = (field, label, max, { required = true } = {}) =>
   required
@@ -40,7 +41,21 @@ const spells = [
   ...['verbal', 'somatic', 'concentration', 'ritual'].map(checkbox),
 ];
 
-const RULES = { spells };
+const items = [
+  ...shared,
+  ...category('item_type', 'item_type_id', 'item_type_other'),
+  body('rarity').isIn(RARITIES).withMessage('Choose a rarity.'),
+  checkbox('requires_attunement'),
+  text('attunement_note', 'Attunement restriction', 100, { required: false }),
+  body('weight_lb').optional({ values: 'falsy' })
+    .isFloat({ min: 0, max: 99999.99 }).withMessage('Weight must be a number from 0 to 99,999.99.')
+    .toFloat(),
+  body('cost_gp').optional({ values: 'falsy' })
+    .isFloat({ min: 0, max: 9999999999.99 }).withMessage('Cost must be a number from 0 to 9,999,999,999.99.')
+    .toFloat(),
+];
+
+const RULES = { spells, items };
 
 // Picks the rule set by :type, so one route serves every entry type
 export async function runEntryRules(req, res, next) {

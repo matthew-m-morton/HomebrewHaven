@@ -1,5 +1,7 @@
 export const SHARED_COLUMNS = ['name', 'description'];
 
+export const ENABLED_TYPES = ['spells', 'items']; // commit 9 adds monsters, classes, races
+
 export const ENTRY_TYPES = {
   spells: {
     table: 'spells', label: 'Spell',

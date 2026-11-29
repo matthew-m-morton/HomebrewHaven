@@ -1,0 +1,5 @@
+<article class="card entry-card">
+  <p class="card-meta"><%= [entry.category_name, entry.visibility].filter(Boolean).join(' · ') %></p>
+  <h3><a href="/<%= slug %>/<%= entry.id %>"><%= entry.name %></a></h3>
+  <p><%= entry.description.length > 140 ? entry.description.slice(0, 140) + '…' : entry.description %></p>
+</article>

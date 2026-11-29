@@ -138,3 +138,7 @@ main {
 .stat-list dt { font-weight: 600; }
 .stat-list dd { margin: 0; }
 .prose-text { white-space: pre-line; } /* keeps the user's line breaks without using <%- */
+
+.section-header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.entry-card h3 { margin: 0.25rem 0; }
+.entry-actions { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; }

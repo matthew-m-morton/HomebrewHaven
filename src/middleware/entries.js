@@ -1,15 +1,13 @@
-import { getEntryType } from '../models/entryTypes.js';
+import { getEntryType, ENABLED_TYPES } from '../models/entryTypes.js';
 import { findEntryById } from '../models/entryModel.js';
 import { getCategories } from '../models/categoryModel.js';
 import { SPELL_LEVELS, RARITIES } from '../utils/entryOptions.js';
 import { notFound } from './errorHandler.js';
 
-const ENABLED = new Set(['spells']); // part 2 adds items; commit 9 adds the rest
-
 // Used with router.param('type', ...): runs for every route that has :type
 export function validateEntryType(req, res, next, slug) {
   const type = getEntryType(slug);
-  if (!type || !ENABLED.has(slug)) return notFound(req, res, next);
+  if (!type || !ENABLED_TYPES.includes(slug)) return notFound(req, res, next);
   req.entryType = type;
   res.locals.entryType = type;
   res.locals.typeSlug = slug;
@@ -36,6 +34,8 @@ export function canViewEntry(req, res, next) {
 
 export function requireEntryOwner(req, res, next) {
   if (req.entry.owner_id === req.user?.id) return next();
+  // someone else's private entry: act like it doesn't exist
+  if (req.entry.visibility !== 'public') return notFound(req, res, next);
   const err = new Error('You can only change your own entries.');
   err.status = 403;
   next(err);
