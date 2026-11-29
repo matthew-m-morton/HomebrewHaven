@@ -1,0 +1,26 @@
+<% const pick = (v) => String(values[field] ?? '') === String(v) ? 'selected' : ''; %>
+<% const community = categories.filter((c) => !c.is_core); %>
+
+<label for="<%= field %>"><%= label %></label>
+<select id="<%= field %>" name="<%= field %>">
+  <option value="">Choose…</option>
+  <optgroup label="Standard">
+    <% categories.filter((c) => c.is_core).forEach((c) => { %>
+      <option value="<%= c.id %>" <%= pick(c.id) %>><%= c.name %></option>
+    <% }) %>
+  </optgroup>
+  <% if (community.length) { %>
+    <optgroup label="Community">
+      <% community.forEach((c) => { %>
+        <option value="<%= c.id %>" <%= pick(c.id) %>><%= c.name %></option>
+      <% }) %>
+    </optgroup>
+  <% } %>
+  <option value="other" <%= pick('other') %>>Other…</option>
+</select>
+<%- include('fieldError', { field }) %>
+
+<label for="<%= otherField %>">If you chose Other, name it</label>
+<input id="<%= otherField %>" name="<%= otherField %>" type="text" maxlength="40"
+       value="<%= values[otherField] || '' %>">
+<%- include('fieldError', { field: otherField }) %>

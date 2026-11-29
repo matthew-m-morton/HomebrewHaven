@@ -1,0 +1,10 @@
+<% const kind = entry.category_name + (entry.category_is_other ? ' (custom)' : ''); %>
+<p class="card-meta">
+  <%= kind %>, <%= entry.rarity %><% if (entry.requires_attunement) { %> (requires attunement<%= entry.attunement_note ? ` ${entry.attunement_note}` : '' %>)<% } %>
+</p>
+<% if (entry.weight_lb !== null || entry.cost_gp !== null) { %>
+  <dl class="stat-list">
+    <% if (entry.weight_lb !== null) { %><dt>Weight</dt><dd><%= Number(entry.weight_lb) %> lb.</dd><% } %>
+    <% if (entry.cost_gp !== null) { %><dt>Cost</dt><dd><%= Number(entry.cost_gp).toLocaleString() %> gp</dd><% } %>
+  </dl>
+<% } %>

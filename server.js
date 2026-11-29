@@ -13,7 +13,7 @@ import { flash } from './src/middleware/flash.js';
 import { sessionUser } from './src/middleware/sessionUser.js';
 import accountRoutes from './src/routes/accountRoutes.js';
 import adminRoutes from './src/routes/adminRoutes.js';
-
+import entryRoutes from './src/routes/entryRoutes.js';
 
 
 
@@ -42,6 +42,7 @@ app.use('/', indexRoutes);
 app.use('/', authRoutes);
 app.use('/', accountRoutes);
 app.use('/', adminRoutes);
+app.use('/', entryRoutes);
 
 // error handling
 app.use(notFound);

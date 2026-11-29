@@ -1,0 +1,27 @@
+<%- include('../../partials/categorySelect', { field: 'item_type_id', otherField: 'item_type_other', label: 'Item type' }) %>
+
+<label for="rarity">Rarity</label>
+<select id="rarity" name="rarity">
+  <option value="">Choose…</option>
+  <% rarities.forEach((r) => { %>
+    <option value="<%= r %>" <%= values.rarity === r ? 'selected' : '' %>><%= r[0].toUpperCase() + r.slice(1) %></option>
+  <% }) %>
+</select>
+<%- include('../../partials/fieldError', { field: 'rarity' }) %>
+
+<div class="checkbox-row">
+  <label><input type="checkbox" name="requires_attunement" <%= values.requires_attunement ? 'checked' : '' %>> Requires attunement</label>
+</div>
+
+<label for="attunement_note">Attunement restriction (optional)</label>
+<input id="attunement_note" name="attunement_note" type="text" maxlength="100"
+       placeholder="by a cleric or paladin" value="<%= values.attunement_note || '' %>">
+<%- include('../../partials/fieldError', { field: 'attunement_note' }) %>
+
+<label for="weight_lb">Weight in pounds (optional)</label>
+<input id="weight_lb" name="weight_lb" type="number" min="0" step="0.01" value="<%= values.weight_lb ?? '' %>">
+<%- include('../../partials/fieldError', { field: 'weight_lb' }) %>
+
+<label for="cost_gp">Cost in gold pieces (optional)</label>
+<input id="cost_gp" name="cost_gp" type="number" min="0" step="0.01" value="<%= values.cost_gp ?? '' %>">
+<%- include('../../partials/fieldError', { field: 'cost_gp' }) %>

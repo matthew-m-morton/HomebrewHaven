@@ -1,0 +1,15 @@
+<article class="card">
+  <p class="card-meta"><%= entryType.label %><% if (entry.visibility !== 'public') { %> · <%= entry.visibility %> (only you can see this)<% } %></p>
+  <h1><%= entry.name %></h1>
+  <%- include(`details/${typeSlug}`) %>
+  <p class="prose-text"><%= entry.description %></p>
+  <% if (locals.currentUser && currentUser.id === entry.owner_id) { %>
+    <div class="entry-actions">
+      <a href="/<%= typeSlug %>/<%= entry.id %>/edit">Edit</a>
+      <form method="post" action="/<%= typeSlug %>/<%= entry.id %>/delete" class="inline-form"
+            data-confirm="Delete this entry? This can't be undone.">
+        <button type="submit" class="link-button">Delete</button>
+      </form>
+    </div>
+  <% } %>
+</article>
