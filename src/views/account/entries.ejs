@@ -4,7 +4,7 @@
     <section class="stack">
       <div class="section-header">
         <h2><%= g.heading %></h2>
-        <a href="/<%= g.slug %>/new">New <%= g.label.toLowerCase() %></a>
+        <a class="new-entry-link" href="/<%= g.slug %>/new"><%= g.label %>+</a>
       </div>
       <% if (g.entries.length) { %>
         <div class="card-grid">

@@ -1,0 +1,11 @@
+<% const caster = spellcastingAbilities.find((a) => a.value === entry.spellcasting_ability); %>
+<dl class="stat-list">
+  <dt>Hit die</dt><dd>d<%= entry.hit_die %></dd>
+  <dt>Primary ability</dt><dd><%= entry.primary_ability %></dd>
+  <dt>Saving throws</dt><dd><%= entry.saving_throws %></dd>
+  <% if (entry.armor_proficiencies) { %><dt>Armor</dt><dd><%= entry.armor_proficiencies %></dd><% } %>
+  <% if (entry.weapon_proficiencies) { %><dt>Weapons</dt><dd><%= entry.weapon_proficiencies %></dd><% } %>
+  <% if (entry.skill_choices) { %><dt>Skills</dt><dd><%= entry.skill_choices %></dd><% } %>
+  <dt>Spellcasting</dt><dd><%= caster ? caster.label : 'None' %></dd>
+</dl>
+<% if (entry.features) { %><h2>Class features</h2><p class="prose-text"><%= entry.features %></p><% } %>

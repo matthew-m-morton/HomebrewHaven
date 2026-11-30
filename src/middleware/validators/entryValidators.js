@@ -1,7 +1,9 @@
 import { body } from 'express-validator';
 import { categoryExists } from '../../models/categoryModel.js';
-import { RARITIES } from '../../utils/entryOptions.js';
-
+import {
+  RARITIES, MONSTER_SIZES, RACE_SIZES, HIT_DICE,
+  CHALLENGE_RATINGS, ABILITIES, SPELLCASTING_ABILITIES,
+} from '../../utils/entryOptions.js';
 const text = (field, label, max, { required = true } = {}) =>
   required
     ? body(field).trim().notEmpty().withMessage(`${label} is required.`).bail()
@@ -55,7 +57,53 @@ const items = [
     .toFloat(),
 ];
 
-const RULES = { spells, items };
+const monsters = [
+  ...shared,
+  body('size').isIn(MONSTER_SIZES).withMessage('Choose a size.'),
+  ...category('creature_type', 'creature_type_id', 'creature_type_other'),
+  text('alignment', 'Alignment', 30, { required: false }),
+  body('armor_class').isInt({ min: 1, max: 30 })
+    .withMessage('Armor class must be a whole number from 1 to 30.').toInt(),
+  body('hit_points').isInt({ min: 1, max: 99999 })
+    .withMessage('Hit points must be a whole number from 1 to 99,999.').toInt(),
+  text('hit_dice', 'Hit dice', 20, { required: false }),
+  text('speed', 'Speed', 100),
+  ...ABILITIES.map(({ key, label }) =>
+    body(`${key}_score`).isInt({ min: 1, max: 30 })
+      .withMessage(`${label} must be a whole number from 1 to 30.`).toInt()),
+  body('challenge_rating').isIn(CHALLENGE_RATINGS.map((c) => String(c.value)))
+    .withMessage('Choose a challenge rating.').toFloat(),
+  text('traits', 'Traits', 5000, { required: false }),
+  text('actions', 'Actions', 5000, { required: false }),
+];
+
+const classes = [
+  ...shared,
+  body('hit_die').isIn(HIT_DICE.map(String)).withMessage('Choose a hit die.').toInt(),
+  text('primary_ability', 'Primary ability', 50),
+  text('saving_throws', 'Saving throws', 50),
+  text('armor_proficiencies', 'Armor proficiencies', 200, { required: false }),
+  text('weapon_proficiencies', 'Weapon proficiencies', 200, { required: false }),
+  text('skill_choices', 'Skill choices', 200, { required: false }),
+  body('spellcasting_ability').optional({ values: 'falsy' })
+    .isIn(SPELLCASTING_ABILITIES.map((a) => a.value))
+    .withMessage('Choose a spellcasting ability or None.'),
+  text('features', 'Class features', 10000, { required: false }),
+];
+
+const races = [
+  ...shared,
+  body('size').isIn(RACE_SIZES).withMessage('Choose a size.'),
+  body('speed').isInt({ min: 0, max: 120 })
+    .withMessage('Speed must be a whole number from 0 to 120.').toInt(),
+  text('ability_bonuses', 'Ability score increases', 100),
+  body('darkvision').default(0).isInt({ min: 0, max: 300 })
+    .withMessage('Darkvision must be a whole number from 0 to 300.').toInt(),
+  text('languages', 'Languages', 200, { required: false }),
+  text('traits', 'Racial traits', 5000, { required: false }),
+];
+
+const RULES = { spells, items, monsters, classes, races };
 
 // Picks the rule set by :type, so one route serves every entry type
 export async function runEntryRules(req, res, next) {

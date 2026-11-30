@@ -142,3 +142,64 @@ main {
 .section-header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .entry-card h3 { margin: 0.25rem 0; }
 .entry-actions { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; }
+
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.field-grid > div,
+.ability-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.field-grid input,
+.ability-grid input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Ability scores: form (.ability-grid) and show page (.ability-row) share one layout */
+.ability-grid,
+.ability-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+}
+
+.ability-row {
+  text-align: center;
+  margin: 1rem 0;
+  max-width: 24rem;
+}
+
+.new-entry-link,
+.new-entry-link:visited {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.new-entry-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.new-entry-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

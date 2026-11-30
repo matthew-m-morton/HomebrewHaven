@@ -1,0 +1,8 @@
+<dl class="stat-list">
+  <dt>Size</dt><dd><%= entry.size[0].toUpperCase() + entry.size.slice(1) %></dd>
+  <dt>Speed</dt><dd><%= entry.speed %> ft.</dd>
+  <dt>Ability scores</dt><dd><%= entry.ability_bonuses %></dd>
+  <% if (entry.darkvision > 0) { %><dt>Darkvision</dt><dd><%= entry.darkvision %> ft.</dd><% } %>
+  <% if (entry.languages) { %><dt>Languages</dt><dd><%= entry.languages %></dd><% } %>
+</dl>
+<% if (entry.traits) { %><h2>Racial traits</h2><p class="prose-text"><%= entry.traits %></p><% } %>

@@ -1,0 +1,33 @@
+<label for="size">Size</label>
+<select id="size" name="size">
+  <option value="">Choose…</option>
+  <% raceSizes.forEach((s) => { %>
+    <option value="<%= s %>" <%= values.size === s ? 'selected' : '' %>><%= s[0].toUpperCase() + s.slice(1) %></option>
+  <% }) %>
+</select>
+<%- include('../../partials/fieldError', { field: 'size' }) %>
+
+<div class="field-grid">
+  <div>
+    <label for="speed">Speed (feet)</label>
+    <input id="speed" name="speed" type="number" min="0" max="120" step="5" value="<%= values.speed ?? 30 %>">
+    <%- include('../../partials/fieldError', { field: 'speed' }) %>
+  </div>
+  <div>
+    <label for="darkvision">Darkvision (feet, 0 = none)</label>
+    <input id="darkvision" name="darkvision" type="number" min="0" max="300" step="5" value="<%= values.darkvision ?? 0 %>">
+    <%- include('../../partials/fieldError', { field: 'darkvision' }) %>
+  </div>
+</div>
+
+<label for="ability_bonuses">Ability score increases</label>
+<input id="ability_bonuses" name="ability_bonuses" type="text" maxlength="100" placeholder="+2 Dex, +1 Wis" value="<%= values.ability_bonuses || '' %>">
+<%- include('../../partials/fieldError', { field: 'ability_bonuses' }) %>
+
+<label for="languages">Languages (optional)</label>
+<input id="languages" name="languages" type="text" maxlength="200" placeholder="Common, Elvish" value="<%= values.languages || '' %>">
+<%- include('../../partials/fieldError', { field: 'languages' }) %>
+
+<label for="traits">Racial traits (optional)</label>
+<textarea id="traits" name="traits" rows="5"><%= values.traits || '' %></textarea>
+<%- include('../../partials/fieldError', { field: 'traits' }) %>
