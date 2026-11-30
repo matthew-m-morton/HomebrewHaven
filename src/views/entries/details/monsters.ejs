@@ -1,0 +1,20 @@
+<% const creature = entry.category_name + (entry.category_is_other ? ' (custom)' : ''); %>
+<% const mod = (s) => { const m = Math.floor((s - 10) / 2); return m >= 0 ? `+${m}` : `${m}`; }; %>
+<% const cr = challengeRatings.find((c) => c.value === Number(entry.challenge_rating)); %>
+
+<p class="card-meta">
+  <%= entry.size[0].toUpperCase() + entry.size.slice(1) %> <%= creature.toLowerCase() %><%= entry.alignment ? `, ${entry.alignment}` : '' %>
+</p>
+<dl class="stat-list">
+  <dt>Armor Class</dt><dd><%= entry.armor_class %></dd>
+  <dt>Hit Points</dt><dd><%= entry.hit_points %><%= entry.hit_dice ? ` (${entry.hit_dice})` : '' %></dd>
+  <dt>Speed</dt><dd><%= entry.speed %></dd>
+  <dt>Challenge</dt><dd><%= cr ? cr.label : entry.challenge_rating %></dd>
+</dl>
+<div class="ability-row">
+  <% abilities.forEach(({ key, short }) => { const s = entry[`${key}_score`]; %>
+    <div><strong><%= short %></strong><br><%= s %> (<%= mod(s) %>)</div>
+  <% }) %>
+</div>
+<% if (entry.traits) { %><h2>Traits</h2><p class="prose-text"><%= entry.traits %></p><% } %>
+<% if (entry.actions) { %><h2>Actions</h2><p class="prose-text"><%= entry.actions %></p><% } %>

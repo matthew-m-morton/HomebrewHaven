@@ -1,7 +1,10 @@
 import { getEntryType, ENABLED_TYPES } from '../models/entryTypes.js';
 import { findEntryById } from '../models/entryModel.js';
 import { getCategories } from '../models/categoryModel.js';
-import { SPELL_LEVELS, RARITIES } from '../utils/entryOptions.js';
+import {
+  SPELL_LEVELS, RARITIES, MONSTER_SIZES, RACE_SIZES, HIT_DICE,
+  CHALLENGE_RATINGS, ABILITIES, SPELLCASTING_ABILITIES,
+} from '../utils/entryOptions.js';
 import { notFound } from './errorHandler.js';
 
 // Used with router.param('type', ...): runs for every route that has :type
@@ -47,6 +50,12 @@ export async function entryFormLocals(req, res, next) {
   res.locals.categories = type.category ? await getCategories(type.category.kind) : [];
   res.locals.spellLevels = SPELL_LEVELS;
   res.locals.rarities = RARITIES;
+  res.locals.monsterSizes = MONSTER_SIZES;
+  res.locals.raceSizes = RACE_SIZES;
+  res.locals.hitDice = HIT_DICE;
+  res.locals.challengeRatings = CHALLENGE_RATINGS;
+  res.locals.abilities = ABILITIES;
+  res.locals.spellcastingAbilities = SPELLCASTING_ABILITIES;
   const editing = Boolean(req.entry);
   res.locals.title = editing ? `Edit ${req.entry.name}` : `New ${type.label}`;
   res.locals.formAction = editing

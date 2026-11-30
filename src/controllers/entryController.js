@@ -1,6 +1,6 @@
 import { matchedData } from 'express-validator';
 import { createEntry, updateEntry, deleteEntry } from '../models/entryModel.js';
-import { SPELL_LEVELS } from '../utils/entryOptions.js';
+import { SPELL_LEVELS, CHALLENGE_RATINGS, ABILITIES, SPELLCASTING_ABILITIES } from '../utils/entryOptions.js';
 
 // Turns validated form data into column values
 function buildEntryData(type, req) {
@@ -30,7 +30,13 @@ export async function create(req, res) {
 }
 
 export function show(req, res) {
-  res.render('entries/show', { title: req.entry.name, spellLevels: SPELL_LEVELS });
+  res.render('entries/show', {
+    title: req.entry.name,
+    spellLevels: SPELL_LEVELS,
+    challengeRatings: CHALLENGE_RATINGS,
+    abilities: ABILITIES,
+    spellcastingAbilities: SPELLCASTING_ABILITIES,
+  });
 }
 
 // DB row → form values ("Other" has a null id, so the dropdown needs 'other')

@@ -1,0 +1,41 @@
+<label for="hit_die">Hit die</label>
+<select id="hit_die" name="hit_die">
+  <option value="">Choose…</option>
+  <% hitDice.forEach((d) => { %>
+    <option value="<%= d %>" <%= String(values.hit_die ?? '') === String(d) ? 'selected' : '' %>>d<%= d %></option>
+  <% }) %>
+</select>
+<%- include('../../partials/fieldError', { field: 'hit_die' }) %>
+
+<label for="primary_ability">Primary ability</label>
+<input id="primary_ability" name="primary_ability" type="text" maxlength="50" placeholder="Strength or Dexterity" value="<%= values.primary_ability || '' %>">
+<%- include('../../partials/fieldError', { field: 'primary_ability' }) %>
+
+<label for="saving_throws">Saving throws</label>
+<input id="saving_throws" name="saving_throws" type="text" maxlength="50" placeholder="Strength, Constitution" value="<%= values.saving_throws || '' %>">
+<%- include('../../partials/fieldError', { field: 'saving_throws' }) %>
+
+<label for="armor_proficiencies">Armor proficiencies (optional)</label>
+<input id="armor_proficiencies" name="armor_proficiencies" type="text" maxlength="200" value="<%= values.armor_proficiencies || '' %>">
+<%- include('../../partials/fieldError', { field: 'armor_proficiencies' }) %>
+
+<label for="weapon_proficiencies">Weapon proficiencies (optional)</label>
+<input id="weapon_proficiencies" name="weapon_proficiencies" type="text" maxlength="200" value="<%= values.weapon_proficiencies || '' %>">
+<%- include('../../partials/fieldError', { field: 'weapon_proficiencies' }) %>
+
+<label for="skill_choices">Skill choices (optional)</label>
+<input id="skill_choices" name="skill_choices" type="text" maxlength="200" placeholder="Choose two from Athletics, Insight, …" value="<%= values.skill_choices || '' %>">
+<%- include('../../partials/fieldError', { field: 'skill_choices' }) %>
+
+<label for="spellcasting_ability">Spellcasting ability</label>
+<select id="spellcasting_ability" name="spellcasting_ability">
+  <option value="">None (not a spellcaster)</option>
+  <% spellcastingAbilities.forEach((a) => { %>
+    <option value="<%= a.value %>" <%= values.spellcasting_ability === a.value ? 'selected' : '' %>><%= a.label %></option>
+  <% }) %>
+</select>
+<%- include('../../partials/fieldError', { field: 'spellcasting_ability' }) %>
+
+<label for="features">Class features (optional)</label>
+<textarea id="features" name="features" rows="6"><%= values.features || '' %></textarea>
+<%- include('../../partials/fieldError', { field: 'features' }) %>
