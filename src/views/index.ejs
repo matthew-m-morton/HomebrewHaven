@@ -1,11 +1,18 @@
 <h1>Welcome to Homebrew Haven</h1>
 <section class="card-grid">
-  <article class="card">
-    <h3><a href="#">Fireball</a></h3>
-    <p class="card-meta">Spell · Level 3</p>
-  </article>
-  <article class="card">
-    <h3><a href="#">Bag of Holding</a></h3>
-    <p class="card-meta">Item · Uncommon</p>
-  </article>
+<section class="stack">
+  <div class="section-header">
+    <h2>Recently published</h2>
+    <a href="/browse">Browse all</a>
+  </div>
+  <% if (recent.length) { %>
+    <div class="card-grid">
+      <% recent.forEach((entry) => { %>
+        <%- include('partials/entry-card', { entry, slug: entry.type, typeLabel: typeLabels[entry.type], showOwner: true }) %>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="card">Nothing has been published yet.</p>
+  <% } %>
+</section>
 </section>

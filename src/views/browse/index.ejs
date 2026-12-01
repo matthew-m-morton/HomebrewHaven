@@ -1,0 +1,51 @@
+<% const plural = (slug) => slug[0].toUpperCase() + slug.slice(1); %>
+<section class="stack">
+  <h1>Browse homebrew</h1>
+
+  <form method="get" action="/browse" class="card browse-filters">
+    <div>
+      <label for="q">Search</label>
+      <input id="q" name="q" type="search" maxlength="100" placeholder="Name or description" value="<%= filters.q %>">
+    </div>
+    <div>
+      <label for="type">Type</label>
+      <select id="type" name="type">
+        <option value="all">All types</option>
+        <% Object.keys(typeLabels).forEach((slug) => { %>
+          <option value="<%= slug %>" <%= filters.type === slug ? 'selected' : '' %>><%= plural(slug) %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label for="sort">Sort</label>
+      <select id="sort" name="sort">
+        <% Object.entries(sorts).forEach(([key, s]) => { %>
+          <option value="<%= key %>" <%= filters.sort === key ? 'selected' : '' %>><%= s.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <button type="submit">Search</button>
+  </form>
+
+  <p class="card-meta">
+    <%= total %> result<%= total === 1 ? '' : 's' %><%= filters.q ? ` for "${filters.q}"` : '' %>
+  </p>
+
+  <% if (entries.length) { %>
+    <div class="card-grid">
+      <% entries.forEach((entry) => { %>
+        <%- include('../partials/entry-card', { entry, slug: entry.type, typeLabel: typeLabels[entry.type], showOwner: true }) %>
+      <% }) %>
+    </div>
+
+    <% if (totalPages > 1) { %>
+      <nav class="pagination" aria-label="Result pages">
+        <% if (prevUrl) { %><a href="<%= prevUrl %>">← Previous</a><% } %>
+        <span>Page <%= page %> of <%= totalPages %></span>
+        <% if (nextUrl) { %><a href="<%= nextUrl %>">Next →</a><% } %>
+      </nav>
+    <% } %>
+  <% } else { %>
+    <p class="card">No public entries match. Try a different search or type.</p>
+  <% } %>
+</section>

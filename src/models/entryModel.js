@@ -1,5 +1,6 @@
 import pool from '../database/db.js';
-import { getEntryType, SHARED_COLUMNS } from './entryTypes.js';
+import { ENTRY_TYPES, getEntryType, SHARED_COLUMNS } from './entryTypes.js';
+
 
 function typeOrThrow(slug) {
   const type = getEntryType(slug);
@@ -9,10 +10,12 @@ function typeOrThrow(slug) {
 
 // Joins the category so views get one display name whether it's real or "Other"
 function selectFrom({ table, category }) {
-  if (!category) return `SELECT e.* FROM ${table} e`;
-  return `SELECT e.*, COALESCE(c.name, e.${category.other}) AS category_name,
+  const base = `SELECT e.*, u.username AS owner_username`;
+  const users = `JOIN users u ON u.id = e.owner_id`;
+  if (!category) return `${base} FROM ${table} e ${users}`;
+  return `${base}, COALESCE(c.name, e.${category.other}) AS category_name,
                  (e.${category.column} IS NULL) AS category_is_other
-          FROM ${table} e
+          FROM ${table} e ${users}
           LEFT JOIN ${category.table} c ON c.id = e.${category.column}`;
 }
 
@@ -53,4 +56,39 @@ export async function deleteEntry(slug, id) {
   const { table } = typeOrThrow(slug);
   const { rowCount } = await pool.query(`DELETE FROM ${table} WHERE id = $1`, [id]);
   return rowCount === 1;
+}
+
+// Allowlist: the ?sort value picks a key here; its SQL never comes from the request
+export const BROWSE_SORTS = {
+  newest: { label: 'Newest', sql: 'created_at DESC, type, id DESC' },
+  oldest: { label: 'Oldest', sql: 'created_at ASC, type, id ASC' },
+  name:   { label: 'Name (A–Z)', sql: 'LOWER(name) ASC, type, id ASC' },
+};
+
+// One SELECT per type with identical columns, so they can be UNIONed
+function publicSelect(slug) {
+  const { table, category } = ENTRY_TYPES[slug];
+  const categorySql = category ? `COALESCE(c.name, e.${category.other})::text` : 'NULL::text';
+  const categoryJoin = category ? `LEFT JOIN ${category.table} c ON c.id = e.${category.column}` : '';
+  return `SELECT '${slug}' AS type, e.id, e.name, e.description, e.is_official, e.created_at,
+                 ${categorySql} AS category_name, u.username AS owner_username
+          FROM ${table} e
+          JOIN users u ON u.id = e.owner_id
+          ${categoryJoin}
+          WHERE e.visibility = 'public'
+            AND ($1::text IS NULL OR e.name ILIKE $1 OR e.description ILIKE $1)`;
+}
+
+export async function browsePublicEntries({ types, q, sort, limit, offset }) {
+  const union = types.map(publicSelect).join('\nUNION ALL\n');
+  const order = (BROWSE_SORTS[sort] ?? BROWSE_SORTS.newest).sql;
+  // escape LIKE wildcards so a search for "%" means a literal percent sign
+  const pattern = q ? `%${q.replace(/[\\%_]/g, '\\$&')}%` : null;
+  const { rows } = await pool.query(
+    `SELECT *, COUNT(*) OVER () AS total
+     FROM (${union}) AS pool
+     ORDER BY ${order}
+     LIMIT $2 OFFSET $3`,
+    [pattern, limit, offset]);
+  return { entries: rows, total: rows.length ? Number(rows[0].total) : 0 };
 }
