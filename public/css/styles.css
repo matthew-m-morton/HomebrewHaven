@@ -203,3 +203,16 @@ main {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* browse */
+.browse-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+.browse-filters > div { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.browse-filters input,
+.browse-filters select { width: 100%; box-sizing: border-box; }
+
+.pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; }

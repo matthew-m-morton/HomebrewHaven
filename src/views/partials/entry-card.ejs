@@ -1,5 +1,10 @@
+<% const desc = entry.description.length > 140 ? entry.description.slice(0, 140) + '…' : entry.description; %>
 <article class="card entry-card">
-  <p class="card-meta"><%= [entry.category_name, entry.visibility].filter(Boolean).join(' · ') %></p>
+  <p class="card-meta">
+    <%= [locals.typeLabel, entry.category_name].filter(Boolean).join(' · ') %>
+    <% if (entry.is_official) { %><span class="role-badge">Official</span><% } %>
+  </p>
   <h3><a href="/<%= slug %>/<%= entry.id %>"><%= entry.name %></a></h3>
-  <p><%= entry.description.length > 140 ? entry.description.slice(0, 140) + '…' : entry.description %></p>
+  <p><%= desc %></p>
+  <p class="card-meta"><%= locals.showOwner ? `by ${entry.owner_username}` : entry.visibility %></p>
 </article>

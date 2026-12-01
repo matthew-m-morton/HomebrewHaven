@@ -38,6 +38,8 @@ export const ENTRY_TYPES = {
   },
 };
 
+export const TYPE_LABELS = Object.fromEntries(ENABLED_TYPES.map((slug) => [slug, ENTRY_TYPES[slug].label]));
+
 export function getEntryType(slug) {
   return Object.hasOwn(ENTRY_TYPES, slug) ? ENTRY_TYPES[slug] : null;
 }

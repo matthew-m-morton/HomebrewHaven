@@ -1,5 +1,9 @@
 <article class="card">
-  <p class="card-meta"><%= entryType.label %><% if (entry.visibility !== 'public') { %> · <%= entry.visibility %> (only you can see this)<% } %></p>
+  <p class="card-meta">
+    <%= entryType.label %>
+    <% if (entry.visibility === 'public') { %> · by <%= entry.owner_username %>
+    <% } else { %> · <%= entry.visibility %> (only you can see this)<% } %>
+  </p>  
   <h1><%= entry.name %></h1>
   <%- include(`details/${typeSlug}`) %>
   <p class="prose-text"><%= entry.description %></p>
