@@ -1,5 +1,5 @@
 import { matchedData } from 'express-validator';
-import { createEntry, updateEntry, deleteEntry } from '../models/entryModel.js';
+import { createEntry, updateEntry, deleteEntry, findCopy, copyEntry } from '../models/entryModel.js';
 import { SPELL_LEVELS, CHALLENGE_RATINGS, ABILITIES, SPELLCASTING_ABILITIES } from '../utils/entryOptions.js';
 
 // Turns validated form data into column values
@@ -60,4 +60,24 @@ export async function remove(req, res) {
   await deleteEntry(req.params.type, req.entry.id);
   req.flash('success', `${req.entryType.label} deleted.`);
   res.redirect('/account/entries');
+}
+
+export async function copy(req, res) {
+  const { type } = req.params;
+
+  const existing = await findCopy(type, req.entry.id, req.user.id);
+  if (existing) {
+    req.flash('success', 'You already have a copy of this entry. Here it is.');
+    return res.redirect(`/${type}/${existing}`);
+  }
+
+  const id = await copyEntry(type, req.entry.id, req.user.id);
+  if (!id) {
+    const err = new Error('That entry is no longer available to copy.');
+    err.status = 404;
+    throw err;
+  }
+
+  req.flash('success', 'Copied to your collection. Your copy stays private until you publish it.');
+  res.redirect(`/${type}/${id}`);
 }
