@@ -216,3 +216,14 @@ main {
 .browse-filters select { width: 100%; box-sizing: border-box; }
 
 .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; }
+
+
+
+
+
+/* No underlines on links or link-styled buttons */
+a,
+a:visited,
+.link-button {
+  text-decoration: none;
+}

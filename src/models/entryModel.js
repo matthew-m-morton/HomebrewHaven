@@ -10,13 +10,25 @@ function typeOrThrow(slug) {
 
 // Joins the category so views get one display name whether it's real or "Other"
 function selectFrom({ table, category }) {
-  const base = `SELECT e.*, u.username AS owner_username`;
-  const users = `JOIN users u ON u.id = e.owner_id`;
-  if (!category) return `${base} FROM ${table} e ${users}`;
-  return `${base}, COALESCE(c.name, e.${category.other}) AS category_name,
-                 (e.${category.column} IS NULL) AS category_is_other
-          FROM ${table} e ${users}
-          LEFT JOIN ${category.table} c ON c.id = e.${category.column}`;
+  const cols = [
+    'e.*',
+    'u.username AS owner_username',
+    'src.name AS source_name',
+    "(src.visibility = 'public') AS source_is_public",
+    'su.username AS source_owner',
+  ];
+  const joins = [
+    'JOIN users u ON u.id = e.owner_id',
+    `LEFT JOIN ${table} src ON src.id = e.copied_from`,   // the entry this was copied from
+    'LEFT JOIN users su ON su.id = src.owner_id',
+  ];
+  if (category) {
+    cols.push(
+      `COALESCE(c.name, e.${category.other}) AS category_name`,
+      `(e.${category.column} IS NULL) AS category_is_other`);
+    joins.push(`LEFT JOIN ${category.table} c ON c.id = e.${category.column}`);
+  }
+  return `SELECT ${cols.join(', ')} FROM ${table} e ${joins.join(' ')}`;
 }
 
 export async function findEntryById(slug, id) {
@@ -91,4 +103,25 @@ export async function browsePublicEntries({ types, q, sort, limit, offset }) {
      LIMIT $2 OFFSET $3`,
     [pattern, limit, offset]);
   return { entries: rows, total: rows.length ? Number(rows[0].total) : 0 };
+}
+
+export async function findCopy(slug, sourceId, ownerId) {
+  const { table } = typeOrThrow(slug);
+  const { rows } = await pool.query(
+    `SELECT id FROM ${table} WHERE copied_from = $1 AND owner_id = $2 LIMIT 1`,
+    [sourceId, ownerId]);
+  return rows[0]?.id ?? null;
+}
+
+// One statement: reads the original and inserts the copy together
+export async function copyEntry(slug, sourceId, ownerId) {
+  const { table, columns } = typeOrThrow(slug);
+  const cols = [...SHARED_COLUMNS, ...columns].join(', ');
+  const { rows } = await pool.query(
+    `INSERT INTO ${table} (owner_id, copied_from, ${cols})
+     SELECT $2, id, ${cols} FROM ${table}
+     WHERE id = $1 AND visibility = 'public'
+     RETURNING id`,
+    [sourceId, ownerId]);
+  return rows[0]?.id ?? null;
 }

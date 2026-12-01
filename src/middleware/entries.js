@@ -63,3 +63,12 @@ export async function entryFormLocals(req, res, next) {
     : `/${req.params.type}`;
   next();
 }
+
+export function requireCopyable(req, res, next) {
+  if (req.entry.owner_id === req.user.id) {
+    req.flash('error', "That's already in your collection.");
+    return res.redirect(`/${req.params.type}/${req.entry.id}`);
+  }
+  if (req.entry.visibility !== 'public') return notFound(req, res, next);
+  next();
+}

@@ -6,5 +6,4 @@
   </p>
   <h3><a href="/<%= slug %>/<%= entry.id %>"><%= entry.name %></a></h3>
   <p><%= desc %></p>
-  <p class="card-meta"><%= locals.showOwner ? `by ${entry.owner_username}` : entry.visibility %></p>
-</article>
+  <p class="card-meta"><%= locals.showOwner ? `by ${entry.owner_username}` : entry.visibility + (entry.copied_from ? ' · copy' : '') %></p></article>
