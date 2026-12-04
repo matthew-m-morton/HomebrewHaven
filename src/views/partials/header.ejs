@@ -15,6 +15,10 @@
     <% if (locals.currentUser) { %>
       <span>Welcome, <%= currentUser.username %></span>
       <a href="/account">Profile</a>
+      <a href="/notifications">
+        Notifications<% if (locals.unreadCount) { %>
+          <span class="badge-count" aria-label="<%= unreadCount %> unread"><%= unreadCount > 99 ? '99+' : unreadCount %></span><% } %>
+      </a>
       <form action="/logout" method="POST" class="inline-form">
         <button type="submit" class="link-button">Log out</button>
       </form>

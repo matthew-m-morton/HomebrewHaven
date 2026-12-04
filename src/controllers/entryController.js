@@ -1,6 +1,7 @@
 import { matchedData } from 'express-validator';
 import { createEntry, updateEntry, deleteEntry, findCopy, copyEntry } from '../models/entryModel.js';
 import { SPELL_LEVELS, CHALLENGE_RATINGS, ABILITIES, SPELLCASTING_ABILITIES } from '../utils/entryOptions.js';
+import { createNotification } from '../models/notificationModel.js';
 
 // Turns validated form data into column values
 function buildEntryData(type, req) {
@@ -77,6 +78,10 @@ export async function copy(req, res) {
     err.status = 404;
     throw err;
   }
+  await createNotification(
+    req.entry.owner_id,
+    `${req.user.username} copied your ${req.entryType.label.toLowerCase()} "${req.entry.name}".`,
+    `/${type}/${req.entry.id}`);
 
   req.flash('success', 'Copied to your collection. Your copy stays private until you publish it.');
   res.redirect(`/${type}/${id}`);
