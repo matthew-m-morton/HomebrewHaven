@@ -1,0 +1,30 @@
+<section class="stack">
+  <div class="section-header">
+    <h1>Notifications</h1>
+    <% if (notifications.some((n) => !n.is_read)) { %>
+      <form method="post" action="/notifications/read-all" class="inline-form">
+        <button type="submit" class="link-button">Mark all as read</button>
+      </form>
+    <% } %>
+  </div>
+
+  <% if (notifications.length) { %>
+    <ul class="notification-list">
+      <% notifications.forEach((n) => { %>
+        <li class="card notification <%= n.is_read ? '' : 'is-unread' %>">
+          <div>
+            <p class="notification-message"><%= n.message %></p>
+            <p class="card-meta"><%= timeAgo(n.created_at) %></p>
+          </div>
+          <% if (n.link || !n.is_read) { %>
+            <form method="post" action="/notifications/<%= n.id %>/read" class="inline-form">
+              <button type="submit" class="link-button"><%= n.link ? 'Open' : 'Mark read' %></button>
+            </form>
+          <% } %>
+        </li>
+      <% }) %>
+    </ul>
+  <% } else { %>
+    <p class="card">You don't have any notifications yet.</p>
+  <% } %>
+</section>

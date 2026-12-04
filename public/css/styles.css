@@ -218,12 +218,28 @@ main {
 .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; }
 
 
-
-
-
 /* No underlines on links or link-styled buttons */
 a,
 a:visited,
 .link-button {
   text-decoration: none;
+}
+
+/* notifications */
+.notification-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.notification { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.notification p { margin: 0; }
+.notification.is-unread { border-left: 4px solid var(--accent); }
+.notification.is-unread .notification-message { font-weight: 600; }
+
+.badge-count {
+  display: inline-block;
+  min-width: 1.25rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  text-align: center;
 }
