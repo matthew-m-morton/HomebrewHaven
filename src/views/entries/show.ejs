@@ -17,14 +17,29 @@
   <%- include(`details/${typeSlug}`) %>
   <p class="prose-text"><%= entry.description %></p>
     <% const isOwner = locals.currentUser && currentUser.id === entry.owner_id; %>
-    <% if (isOwner) { %>
-      <div class="entry-actions">
-        <a href="/<%= typeSlug %>/<%= entry.id %>/edit">Edit</a>
-        <form method="post" action="/<%= typeSlug %>/<%= entry.id %>/delete" class="inline-form"
-              data-confirm="Delete this entry? This can't be undone.">
-          <button type="submit" class="link-button">Delete</button>
+     <% if (isOwner) { %>
+    <div class="entry-actions">
+      <a href="/<%= typeSlug %>/<%= entry.id %>/edit">Edit</a>
+      <% if (entry.visibility === 'private') { %>
+        <form method="post" action="/<%= typeSlug %>/<%= entry.id %>/publish" class="inline-form">
+          <button type="submit" class="link-button">Publish</button>
         </form>
-      </div>
+      <% } else if (entry.visibility === 'public') { %>
+        <form method="post" action="/<%= typeSlug %>/<%= entry.id %>/unpublish" class="inline-form"
+              data-confirm="Make this entry private? It will leave the public search pool.">
+          <button type="submit" class="link-button">Unpublish</button>
+        </form>
+      <% } %>
+      <a href="/<%= typeSlug %>/<%= entry.id %>/history">History</a>
+      <form method="post" action="/<%= typeSlug %>/<%= entry.id %>/delete" class="inline-form"
+            data-confirm="Delete this entry? This can't be undone.">
+        <button type="submit" class="link-button">Delete</button>
+      </form>
+    </div>
+    <% if (entry.visibility === 'hidden') { %>
+      <p class="card-meta">This entry was hidden after a report. You can still edit it privately.</p>
+    <% } %>
+  <% } else if (locals.currentUser && entry.visibility === 'public') { %>
     <% } else if (locals.currentUser && entry.visibility === 'public') { %>
       <div class="entry-actions">
         <form method="post" action="/<%= typeSlug %>/<%= entry.id %>/copy" class="inline-form">

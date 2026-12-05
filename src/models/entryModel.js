@@ -72,8 +72,8 @@ export async function deleteEntry(slug, id) {
 
 // Allowlist: the ?sort value picks a key here; its SQL never comes from the request
 export const BROWSE_SORTS = {
-  newest: { label: 'Newest', sql: 'created_at DESC, type, id DESC' },
-  oldest: { label: 'Oldest', sql: 'created_at ASC, type, id ASC' },
+  newest: { label: 'Newest', sql: 'published_at DESC, type, id DESC' },
+  oldest: { label: 'Oldest', sql: 'published_at ASC, type, id ASC' },
   name:   { label: 'Name (A–Z)', sql: 'LOWER(name) ASC, type, id ASC' },
 };
 
@@ -82,8 +82,8 @@ function publicSelect(slug) {
   const { table, category } = ENTRY_TYPES[slug];
   const categorySql = category ? `COALESCE(c.name, e.${category.other})::text` : 'NULL::text';
   const categoryJoin = category ? `LEFT JOIN ${category.table} c ON c.id = e.${category.column}` : '';
-  return `SELECT '${slug}' AS type, e.id, e.name, e.description, e.is_official, e.created_at,
-                 ${categorySql} AS category_name, u.username AS owner_username
+  return `SELECT '${slug}' AS type, e.id, e.name, e.description, e.is_official, e.created_at, e.published_at,
+                ${categorySql} AS category_name, u.username AS owner_username
           FROM ${table} e
           JOIN users u ON u.id = e.owner_id
           ${categoryJoin}
@@ -124,4 +124,45 @@ export async function copyEntry(slug, sourceId, ownerId) {
      RETURNING id`,
     [sourceId, ownerId]);
   return rows[0]?.id ?? null;
+}
+
+// Changes visibility and logs it in one transaction.
+// "from" in the WHERE means it only succeeds if nothing changed it first.
+export async function setVisibility(slug, id, { from, to, changedBy, note = null }) {
+  const { table, arcColumn } = typeOrThrow(slug);
+  const publishedSql = to === 'public' ? ', published_at = COALESCE(published_at, NOW())' : '';
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rowCount } = await client.query(
+      `UPDATE ${table} SET visibility = $1${publishedSql} WHERE id = $2 AND visibility = $3`,
+      [to, id, from]);
+    if (rowCount === 0) {
+      await client.query('ROLLBACK');
+      return false;
+    }
+    await client.query(
+      `INSERT INTO entry_visibility_history (${arcColumn}, changed_by, from_status, to_status, note)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [id, changedBy, from, to, note]);
+    await client.query('COMMIT');
+    return true;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+export async function getVisibilityHistory(slug, id) {
+  const { arcColumn } = typeOrThrow(slug);
+  const { rows } = await pool.query(
+    `SELECT h.from_status, h.to_status, h.note, h.created_at, u.username AS changed_by_name
+     FROM entry_visibility_history h
+     LEFT JOIN users u ON u.id = h.changed_by
+     WHERE h.${arcColumn} = $1
+     ORDER BY h.created_at, h.id`,
+    [id]);
+  return rows;
 }
