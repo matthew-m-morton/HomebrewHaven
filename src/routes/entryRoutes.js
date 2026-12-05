@@ -19,5 +19,8 @@ router.post('/:type/:id/edit', requireLogin, loadEntry, requireEntryOwner, entry
   runEntryRules, handleValidation('entries/form'), entries.update);
 router.post('/:type/:id/delete', requireLogin, loadEntry, requireEntryOwner, entries.remove);
 router.post('/:type/:id/copy', requireLogin, loadEntry, requireCopyable, entries.copy);
+router.post('/:type/:id/publish', requireLogin, loadEntry, requireEntryOwner, entryFormLocals, entries.publish);
+router.post('/:type/:id/unpublish', requireLogin, loadEntry, requireEntryOwner, entries.unpublish);
+router.get('/:type/:id/history', requireLogin, loadEntry, requireEntryOwner, entries.history);
 
 export default router;

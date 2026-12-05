@@ -1,0 +1,14 @@
+<section class="card stack">
+  <h1>History: <%= entry.name %></h1>
+  <ol class="history-list">
+    <li><strong>Created</strong> as private · <%= timeAgo(entry.created_at) %></li>
+    <% history.forEach((h) => { %>
+      <li>
+        <strong><%= h.from_status %> → <%= h.to_status %></strong>
+        by <%= h.changed_by_name ?? 'a deleted user' %> · <%= timeAgo(h.created_at) %>
+        <% if (h.note) { %><br><span class="card-meta"><%= h.note %></span><% } %>
+      </li>
+    <% }) %>
+  </ol>
+  <a href="/<%= typeSlug %>/<%= entry.id %>">Back to entry</a>
+</section>

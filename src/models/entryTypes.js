@@ -9,6 +9,7 @@ export const ENTRY_TYPES = {
     columns: ['level', 'school_id', 'school_other', 'casting_time', 'range_text', 'verbal', 'somatic',
               'material', 'duration', 'concentration', 'ritual', 'higher_levels'],
     booleans: ['verbal', 'somatic', 'concentration', 'ritual'],
+    arcColumn: 'spell_id' 
   },
   items: {
     table: 'items', label: 'Item',
@@ -16,6 +17,7 @@ export const ENTRY_TYPES = {
     columns: ['item_type_id', 'item_type_other', 'rarity', 'requires_attunement', 'attunement_note',
               'weight_lb', 'cost_gp'],
     booleans: ['requires_attunement'],
+    arcColumn: 'item_id'
   },
   monsters: {
     table: 'monsters', label: 'Monster',
@@ -24,17 +26,20 @@ export const ENTRY_TYPES = {
               'hit_dice', 'speed', 'str_score', 'dex_score', 'con_score', 'int_score', 'wis_score',
               'cha_score', 'challenge_rating', 'traits', 'actions'],
     booleans: [],
+     arcColumn: 'monster_id'
   },
   classes: {
     table: 'character_classes', label: 'Class', category: null,
     columns: ['hit_die', 'primary_ability', 'saving_throws', 'armor_proficiencies',
               'weapon_proficiencies', 'skill_choices', 'spellcasting_ability', 'features'],
     booleans: [],
+    arcColumn: 'class_id'
   },
   races: {
     table: 'character_races', label: 'Race', category: null,
     columns: ['size', 'speed', 'ability_bonuses', 'darkvision', 'languages', 'traits'],
     booleans: [],
+    arcColumn: 'race_id'
   },
 };
 

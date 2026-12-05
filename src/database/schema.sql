@@ -229,3 +229,49 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 CREATE INDEX IF NOT EXISTS notifications_user_created_idx ON notifications (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS notifications_unread_idx ON notifications (user_id) WHERE is_read = FALSE;
+
+
+-- ===== PUBLISHING =====
+CREATE TABLE IF NOT EXISTS blocked_words (
+  id         SERIAL PRIMARY KEY,
+  word       VARCHAR(50) NOT NULL,
+  added_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS blocked_words_word_idx ON blocked_words (LOWER(word));
+
+CREATE TABLE IF NOT EXISTS allowed_words (
+  id         SERIAL PRIMARY KEY,
+  word       VARCHAR(50) NOT NULL,
+  added_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS allowed_words_word_idx ON allowed_words (LOWER(word));
+
+ALTER TABLE spells            ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ;
+ALTER TABLE items             ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ;
+ALTER TABLE monsters          ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ;
+ALTER TABLE character_classes ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ;
+ALTER TABLE character_races   ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ;
+
+-- Exclusive arc: exactly one of the five entry columns is set, so each is a real FK
+CREATE TABLE IF NOT EXISTS entry_visibility_history (
+  id          SERIAL PRIMARY KEY,
+  spell_id    INTEGER REFERENCES spells(id) ON DELETE CASCADE,
+  item_id     INTEGER REFERENCES items(id) ON DELETE CASCADE,
+  monster_id  INTEGER REFERENCES monsters(id) ON DELETE CASCADE,
+  class_id    INTEGER REFERENCES character_classes(id) ON DELETE CASCADE,
+  race_id     INTEGER REFERENCES character_races(id) ON DELETE CASCADE,
+  changed_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  from_status VARCHAR(10) NOT NULL CHECK (from_status IN ('private', 'public', 'hidden')),
+  to_status   VARCHAR(10) NOT NULL CHECK (to_status IN ('private', 'public', 'hidden')),
+  note        VARCHAR(300),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT visibility_history_one_entry
+    CHECK (num_nonnulls(spell_id, item_id, monster_id, class_id, race_id) = 1)
+);
+CREATE INDEX IF NOT EXISTS vis_hist_spell_idx   ON entry_visibility_history (spell_id)   WHERE spell_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS vis_hist_item_idx    ON entry_visibility_history (item_id)    WHERE item_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS vis_hist_monster_idx ON entry_visibility_history (monster_id) WHERE monster_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS vis_hist_class_idx   ON entry_visibility_history (class_id)   WHERE class_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS vis_hist_race_idx    ON entry_visibility_history (race_id)    WHERE race_id IS NOT NULL;
