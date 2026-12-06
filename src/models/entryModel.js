@@ -1,6 +1,6 @@
 import pool from '../database/db.js';
 import { ENTRY_TYPES, getEntryType, SHARED_COLUMNS } from './entryTypes.js';
-
+import { withTransaction } from '../database/transaction.js';
 
 function typeOrThrow(slug) {
   const type = getEntryType(slug);
@@ -126,33 +126,23 @@ export async function copyEntry(slug, sourceId, ownerId) {
   return rows[0]?.id ?? null;
 }
 
-// Changes visibility and logs it in one transaction.
-// "from" in the WHERE means it only succeeds if nothing changed it first.
-export async function setVisibility(slug, id, { from, to, changedBy, note = null }) {
+// Runs inside a caller's transaction. Returns false if the entry wasn't in `from`.
+export async function changeVisibility(client, slug, id, { from, to, changedBy, note = null }) {
   const { table, arcColumn } = typeOrThrow(slug);
   const publishedSql = to === 'public' ? ', published_at = COALESCE(published_at, NOW())' : '';
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    const { rowCount } = await client.query(
-      `UPDATE ${table} SET visibility = $1${publishedSql} WHERE id = $2 AND visibility = $3`,
-      [to, id, from]);
-    if (rowCount === 0) {
-      await client.query('ROLLBACK');
-      return false;
-    }
-    await client.query(
-      `INSERT INTO entry_visibility_history (${arcColumn}, changed_by, from_status, to_status, note)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [id, changedBy, from, to, note]);
-    await client.query('COMMIT');
-    return true;
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    client.release();
-  }
+  const { rowCount } = await client.query(
+    `UPDATE ${table} SET visibility = $1${publishedSql} WHERE id = $2 AND visibility = $3`,
+    [to, id, from]);
+  if (rowCount === 0) return false;
+  await client.query(
+    `INSERT INTO entry_visibility_history (${arcColumn}, changed_by, from_status, to_status, note)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [id, changedBy, from, to, note]);
+  return true;
+}
+
+export function setVisibility(slug, id, options) {
+  return withTransaction((client) => changeVisibility(client, slug, id, options));
 }
 
 export async function getVisibilityHistory(slug, id) {

@@ -15,7 +15,7 @@ import accountRoutes from './src/routes/accountRoutes.js';
 import adminRoutes from './src/routes/adminRoutes.js';
 import entryRoutes from './src/routes/entryRoutes.js';
 import notificationRoutes from './src/routes/notificationRoutes.js';
-
+import modRoutes from './src/routes/modRoutes.js';
 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -42,6 +42,7 @@ app.use('/', indexRoutes);
 app.use('/', authRoutes);
 app.use('/', accountRoutes);
 app.use('/', adminRoutes);
+app.use('/', modRoutes);
 app.use('/', notificationRoutes);
 app.use('/', entryRoutes);
 

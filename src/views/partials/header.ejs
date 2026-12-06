@@ -9,6 +9,9 @@
     <% if (locals.currentUser && currentUser.role === 'admin') { %>
       <a href="/admin">Admin</a>
     <% } %>
+    <% if (locals.currentUser && ['moderator', 'admin'].includes(currentUser.role)) { %>
+  <a href="/mod">Moderation</a>
+<% } %>
   </nav>
 
   <nav class="nav-right">

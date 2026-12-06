@@ -6,6 +6,9 @@ import {
   CHALLENGE_RATINGS, ABILITIES, SPELLCASTING_ABILITIES,
 } from '../utils/entryOptions.js';
 import { notFound } from './errorHandler.js';
+import { checkText, entryTextFields } from '../utils/profanityFilter.js';
+import { getApprovedWords, findPendingOverride, listOverridesForEntry } from '../models/overrideModel.js';
+import { timeAgo } from '../utils/timeAgo.js';
 
 // Used with router.param('type', ...): runs for every route that has :type
 export function validateEntryType(req, res, next, slug) {
@@ -70,5 +73,29 @@ export function requireCopyable(req, res, next) {
     return res.redirect(`/${req.params.type}/${req.entry.id}`);
   }
   if (req.entry.visibility !== 'public') return notFound(req, res, next);
+  next();
+}
+// Everything the override page needs, on res.locals so a validation re-render has it too
+export async function overrideLocals(req, res, next) {
+  const { entry, entryType } = req;
+  const back = `/${req.params.type}/${entry.id}`;
+
+  if (entry.visibility !== 'private') {
+    req.flash('error', 'Override requests are only for private entries being published.');
+    return res.redirect(back);
+  }
+
+  const extraAllowed = await getApprovedWords(req.params.type, entry.id);
+  const flagged = await checkText(entryTextFields(entryType, entry), { extraAllowed });
+  if (flagged.clean) {
+    req.flash('success', 'No blocked words found. You can publish this entry now.');
+    return res.redirect(back);
+  }
+
+  res.locals.flagged = flagged;
+  res.locals.pendingOverride = await findPendingOverride(req.params.type, entry.id);
+  res.locals.pastOverrides = await listOverridesForEntry(req.params.type, entry.id);
+  res.locals.timeAgo = timeAgo;
+  res.locals.title = `Ask a moderator: ${entry.name}`;
   next();
 }

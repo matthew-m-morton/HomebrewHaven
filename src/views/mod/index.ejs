@@ -1,0 +1,22 @@
+<section class="stack">
+  <h1>Moderation</h1>
+
+  <section class="stack">
+    <h2>Filter override requests (<%= overrides.length %>)</h2>
+    <% if (overrides.length) { %>
+      <ul class="notification-list">
+        <% overrides.forEach((o) => { %>
+          <li class="card notification">
+            <div>
+              <p><strong><%= o.entry_name %></strong> · <%= typeLabels[o.entry_type] %> by <%= o.requester %></p>
+              <p class="card-meta">Words: <%= o.flagged_words.join(', ') %> · <%= timeAgo(o.created_at) %></p>
+            </div>
+            <a href="/mod/overrides/<%= o.id %>">Review</a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="card">No pending requests.</p>
+    <% } %>
+  </section>
+</section>

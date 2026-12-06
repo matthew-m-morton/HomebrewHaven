@@ -1,0 +1,13 @@
+<div class="flagged-box">
+  <p>Blocked words found: <strong><%= flagged.flaggedWords.join(', ') %></strong></p>
+  <% flagged.fields.forEach((f) => { %>
+    <p class="flagged-field"><strong><%= f.label %>:</strong> <% f.segments.forEach((s) => { %><% if (s.flagged) { %><mark><%= s.text %></mark><% } else { %><%= s.text %><% } %><% }) %></p>
+  <% }) %>
+  <% if (locals.overrideOffer) { %>
+    <% if (overrideOffer.pending) { %>
+      <p>Your override request for this entry is waiting for a moderator.</p>
+    <% } else { %>
+      <p>Is a flagged word legitimate here, like <em>Cockatrice</em>? <a href="<%= overrideOffer.url %>">Ask a moderator to approve it</a>.</p>
+    <% } %>
+  <% } %>
+</div>
