@@ -305,3 +305,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS override_pending_monster_idx ON filter_overrid
 CREATE UNIQUE INDEX IF NOT EXISTS override_pending_class_idx   ON filter_override_requests (class_id)   WHERE status = 'pending';
 CREATE UNIQUE INDEX IF NOT EXISTS override_pending_race_idx    ON filter_override_requests (race_id)    WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS override_status_idx ON filter_override_requests (status, created_at);
+
+-- ===== CATEGORY REQUEST ADDITIONS =====
+ALTER TABLE category_requests ADD COLUMN IF NOT EXISTS approved_name VARCHAR(40);
+
+DO $$
+BEGIN
+  ALTER TABLE category_requests
+    ADD CONSTRAINT category_rejection_has_note
+    CHECK (status <> 'rejected' OR moderator_note IS NOT NULL);
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;

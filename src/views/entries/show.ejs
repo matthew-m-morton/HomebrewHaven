@@ -31,6 +31,9 @@
         </form>
       <% } %>
       <a href="/<%= typeSlug %>/<%= entry.id %>/history">History</a>
+      <% if (entryType.category && entry.category_is_other) { %>
+        <a href="/<%= typeSlug %>/<%= entry.id %>/category-request">Suggest as a category</a>
+      <% } %>
       <form method="post" action="/<%= typeSlug %>/<%= entry.id %>/delete" class="inline-form"
             data-confirm="Delete this entry? This can't be undone.">
         <button type="submit" class="link-button">Delete</button>

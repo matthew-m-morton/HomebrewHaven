@@ -2,9 +2,10 @@ import express from 'express';
 import { requireLogin } from '../middleware/auth.js';
 import { handleValidation } from '../middleware/validators/handleValidation.js';
 import { runEntryRules } from '../middleware/validators/entryValidators.js';
-import { validateEntryType, loadEntry, canViewEntry, requireEntryOwner, entryFormLocals, requireCopyable, overrideLocals } from '../middleware/entries.js';
+import { validateEntryType, loadEntry, canViewEntry, requireEntryOwner, entryFormLocals, requireCopyable, overrideLocals, categoryRequestLocals } from '../middleware/entries.js';
 import * as entries from '../controllers/entryController.js';
 import { overrideRequestRules } from '../middleware/validators/overrideValidators.js';
+import { categoryRequestRules } from '../middleware/validators/categoryRequestValidators.js';
 
 const router = express.Router();
 
@@ -27,5 +28,10 @@ router.get('/:type/:id/override-request', requireLogin, loadEntry, requireEntryO
   entries.overridePage);
 router.post('/:type/:id/override-request', requireLogin, loadEntry, requireEntryOwner, overrideLocals,
   overrideRequestRules, handleValidation('entries/override'), entries.requestOverride);
+router.get('/:type/:id/category-request', requireLogin, loadEntry, requireEntryOwner,
+  categoryRequestLocals, entries.categoryRequestPage);
+router.post('/:type/:id/category-request', requireLogin, loadEntry, requireEntryOwner,
+  categoryRequestLocals, categoryRequestRules, handleValidation('entries/category-request'),
+  entries.requestCategory);
 
 export default router;

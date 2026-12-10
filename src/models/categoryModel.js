@@ -18,3 +18,15 @@ export async function categoryExists(kind, id) {
   const { rowCount } = await pool.query(`SELECT 1 FROM ${tableFor(kind)} WHERE id = $1`, [id]);
   return rowCount === 1;
 }
+
+export const CATEGORY_LABELS = {
+  spell_school: 'spell school',
+  item_type: 'item type',
+  creature_type: 'creature type',
+};
+
+export async function findCategoryByName(kind, name) {
+  const { rows } = await pool.query(
+    `SELECT id, name FROM ${tableFor(kind)} WHERE LOWER(name) = LOWER($1)`, [name]);
+  return rows[0] ?? null;
+}

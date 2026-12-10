@@ -19,4 +19,22 @@
       <p class="card">No pending requests.</p>
     <% } %>
   </section>
+  <section class="stack">
+    <h2>Category suggestions (<%= categoryRequests.length %>)</h2>
+    <% if (categoryRequests.length) { %>
+      <ul class="notification-list">
+        <% categoryRequests.forEach((c) => { %>
+          <li class="card notification">
+            <div>
+              <p><strong><%= c.proposed_name %></strong> · <%= categoryLabels[c.kind] %></p>
+              <p class="card-meta">by <%= c.requester ?? 'a deleted user' %> · <%= timeAgo(c.created_at) %></p>
+            </div>
+            <a href="/mod/categories/<%= c.id %>">Review</a>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="card">No pending suggestions.</p>
+    <% } %>
+  </section>
 </section>

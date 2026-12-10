@@ -1,0 +1,45 @@
+<section class="card stack">
+  <p class="card-meta">
+    <%= kindLabel %> · suggested by <%= categoryRequest.requester ?? 'a deleted user' %> ·
+    <%= timeAgo(categoryRequest.created_at) %> · <%= categoryRequest.status %>
+  </p>
+  <h1><%= categoryRequest.proposed_name %></h1>
+
+  <h2>Reason</h2>
+  <p class="prose-text"><%= categoryRequest.reason %></p>
+  <p class="card-meta">
+    <%= usageCount %> <%= usageCount === 1 ? 'entry uses' : 'entries use' %> this as their Other <%= kindLabel %>.
+  </p>
+
+  <% if (categoryRequest.status !== 'pending') { %>
+    <p>
+      <strong><%= categoryRequest.status %></strong> by <%= categoryRequest.reviewer ?? 'a deleted user' %>
+      <% if (categoryRequest.approved_name) { %> as "<%= categoryRequest.approved_name %>"<% } %>
+      <% if (categoryRequest.moderator_note) { %>: <%= categoryRequest.moderator_note %><% } %>
+    </p>
+  <% } else if (categoryRequest.requested_by === currentUser.id) { %>
+    <p class="card-meta">This is your own suggestion, so another moderator has to decide it.</p>
+  <% } else { %>
+    <form method="post" action="/mod/categories/<%= categoryRequest.id %>/decide" class="stack" novalidate>
+      <fieldset class="checkbox-row">
+        <legend>Decision</legend>
+        <label><input type="radio" name="decision" value="approve" <%= values.decision === 'approve' ? 'checked' : '' %>> Approve</label>
+        <label><input type="radio" name="decision" value="reject" <%= values.decision === 'reject' ? 'checked' : '' %>> Reject</label>
+      </fieldset>
+      <%- include('../partials/fieldError', { field: 'decision' }) %>
+
+      <label for="final_name">Category name (fix spelling or capitalization if needed)</label>
+      <input id="final_name" name="final_name" type="text" maxlength="40"
+             value="<%= values.final_name ?? categoryRequest.proposed_name %>">
+      <%- include('../partials/fieldError', { field: 'final_name' }) %>
+
+      <label for="moderator_note">Note to the requester (required when rejecting)</label>
+      <textarea id="moderator_note" name="moderator_note" rows="3" maxlength="500"><%= values.moderator_note || '' %></textarea>
+      <%- include('../partials/fieldError', { field: 'moderator_note' }) %>
+
+      <button type="submit">Submit decision</button>
+    </form>
+  <% } %>
+
+  <a href="/mod">Back to the queue</a>
+</section>

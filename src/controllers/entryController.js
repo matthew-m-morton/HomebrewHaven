@@ -8,6 +8,7 @@ import {
   getApprovedWords, findPendingOverride, createOverrideRequest,
 } from '../models/overrideModel.js';
 import { timeAgo } from '../utils/timeAgo.js';
+import { createCategoryRequest } from '../models/categoryRequestModel.js';
 
 // Turns validated form data into column values
 function buildEntryData(type, req) {
@@ -171,5 +172,29 @@ export async function requestOverride(req, res) {
   req.flash(id ? 'success' : 'error', id
     ? "Request sent. You'll get a notification when a moderator decides."
     : 'You already have a request waiting for a moderator.');
+  res.redirect(url);
+}
+
+export function categoryRequestPage(req, res) {
+  res.render('entries/category-request', { errors: {}, values: {} });
+}
+
+export async function requestCategory(req, res) {
+  const url = `/${req.params.type}/${req.entry.id}/category-request`;
+  const name = res.locals.proposedName;
+
+  const nameCheck = await checkText({ name });
+  if (!nameCheck.clean) {
+    req.flash('error', "That category name contains a blocked word, so it can't be suggested.");
+    return res.redirect(url);
+  }
+
+  const { reason } = matchedData(req);
+  const id = res.locals.pendingCategoryRequest
+    ? null
+    : await createCategoryRequest(req.entryType.category.kind, name, reason, req.user.id);
+  req.flash(id ? 'success' : 'error', id
+    ? "Suggestion sent. You'll get a notification when a moderator decides."
+    : 'This name is already waiting for a moderator.');
   res.redirect(url);
 }
