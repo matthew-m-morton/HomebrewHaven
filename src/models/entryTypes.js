@@ -48,3 +48,10 @@ export const TYPE_LABELS = Object.fromEntries(ENABLED_TYPES.map((slug) => [slug,
 export function getEntryType(slug) {
   return Object.hasOwn(ENTRY_TYPES, slug) ? ENTRY_TYPES[slug] : null;
 }
+
+// Which entry type uses a category kind (e.g. 'spell_school' → spells)
+export function categoryConfig(kind) {
+  const slug = Object.keys(ENTRY_TYPES).find((s) => ENTRY_TYPES[s].category?.kind === kind);
+  if (!slug) throw new Error(`Unknown category kind: ${kind}`);
+  return { slug, type: ENTRY_TYPES[slug], category: ENTRY_TYPES[slug].category };
+}

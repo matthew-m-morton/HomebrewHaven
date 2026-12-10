@@ -12,14 +12,7 @@
     <label for="description">Description</label>
     <textarea id="description" name="description" rows="6"><%= values.description || '' %></textarea>
     <%- include('../partials/fieldError', { field: 'description' }) %>
-    <% if (locals.flagged) { %>
-      <div class="flagged-box">
-        <p>Blocked words found: <strong><%= flagged.flaggedWords.join(', ') %></strong></p>
-        <% flagged.fields.forEach((f) => { %>
-          <p class="flagged-field"><strong><%= f.label %>:</strong> <% f.segments.forEach((s) => { %><% if (s.flagged) { %><mark><%= s.text %></mark><% } else { %><%= s.text %><% } %><% }) %></p>
-        <% }) %>
-      </div>
-    <% } %>
+    <% if (locals.flagged) { %><%- include('../partials/flaggedWords') %><% } %>
     <button type="submit">Save</button>
   </form>
 </section>

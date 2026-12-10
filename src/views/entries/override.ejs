@@ -1,0 +1,30 @@
+<section class="card form-card stack">
+  <h1>Ask a moderator: <%= entry.name %></h1>
+  <%- include('../partials/flaggedWords') %>
+
+  <% if (pendingOverride) { %>
+    <p>Your request is waiting for a moderator (sent <%= timeAgo(pendingOverride.created_at) %>).</p>
+  <% } else { %>
+    <form method="post" action="/<%= typeSlug %>/<%= entry.id %>/override-request" class="stack" novalidate>
+      <label for="justification">Why are these words legitimate in this entry?</label>
+      <textarea id="justification" name="justification" rows="5" maxlength="1000"
+        placeholder="Cockatrice is a classic monster from the Monster Manual."><%= values.justification || '' %></textarea>
+      <%- include('../partials/fieldError', { field: 'justification' }) %>
+      <button type="submit">Send request</button>
+    </form>
+  <% } %>
+
+  <% if (pastOverrides.length) { %>
+    <h2>Requests for this entry</h2>
+    <ul class="history-list">
+      <% pastOverrides.forEach((o) => { %>
+        <li>
+          <strong><%= o.status %></strong> · <%= timeAgo(o.created_at) %> · words: <%= o.flagged_words.join(', ') %>
+          <% if (o.moderator_note) { %><br><span class="card-meta">Moderator: <%= o.moderator_note %></span><% } %>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <a href="/<%= typeSlug %>/<%= entry.id %>/edit">Edit the entry instead</a>
+</section>

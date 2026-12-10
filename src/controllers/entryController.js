@@ -3,8 +3,12 @@ import { SPELL_LEVELS, CHALLENGE_RATINGS, ABILITIES, SPELLCASTING_ABILITIES } fr
 import { createNotification } from '../models/notificationModel.js';
 import { createEntry, updateEntry, deleteEntry, findCopy, copyEntry, setVisibility, getVisibilityHistory } from '../models/entryModel.js';
 import { SHARED_COLUMNS } from '../models/entryTypes.js';
-import { checkText } from '../utils/profanityFilter.js';
+import { checkText , entryTextFields } from '../utils/profanityFilter.js';
+import {
+  getApprovedWords, findPendingOverride, createOverrideRequest,
+} from '../models/overrideModel.js';
 import { timeAgo } from '../utils/timeAgo.js';
+import { createCategoryRequest } from '../models/categoryRequestModel.js';
 
 // Turns validated form data into column values
 function buildEntryData(type, req) {
@@ -31,10 +35,10 @@ function textFields(type, data) {
 }
 
 // Re-renders the form with the flagged words highlighted and the user's input kept
-function renderFlagged(res, values, result) {
+function renderFlagged(res, values, result, overrideOffer = null) {
   const errors = { form: { msg: 'Some words are on the blocked list. Remove them, then try again.' } };
   for (const f of result.fields) errors[f.field] = { msg: 'Contains a blocked word.' };
-  res.status(400).render('entries/form', { errors, values, flagged: result });
+  res.status(400).render('entries/form', { errors, values, flagged: result, overrideOffer });
 }
 
 export function newForm(req, res) {
@@ -74,7 +78,8 @@ export async function update(req, res) {
 
   // a public entry's changes go live immediately, so they must pass the filter
   if (isPublic) {
-    const result = await checkText(textFields(req.entryType, data));
+    const extraAllowed = await getApprovedWords(req.params.type, req.entry.id);
+    const result = await checkText(entryTextFields(req.entryType, data), { extraAllowed });
     if (!result.clean) return renderFlagged(res, req.body, result);
   }
 
@@ -117,18 +122,17 @@ export async function publish(req, res) {
   const { type } = req.params;
   const { entry, entryType } = req;
   const back = `/${type}/${entry.id}`;
+  const extraAllowed = await getApprovedWords(type, entry.id);
+  const result = await checkText(entryTextFields(entryType, entry), { extraAllowed });
 
-  if (entry.visibility === 'hidden') {
-    req.flash('error', 'This entry was hidden after a report. It can only be restored through an appeal.');
-    return res.redirect(back);
-  }
-  if (entry.visibility === 'public') {
-    req.flash('success', 'This entry is already public.');
-    return res.redirect(back);
-  }
 
-  const result = await checkText(textFields(entryType, entry));
-  if (!result.clean) return renderFlagged(res, toFormValues(entryType, entry), result);
+  if (!result.clean) {
+    const pending = await findPendingOverride(type, entry.id);
+    return renderFlagged(res, toFormValues(entryType, entry), result, {
+      url: `/${type}/${entry.id}/override-request`,
+      pending: Boolean(pending),
+    });
+  }
 
   const ok = await setVisibility(type, entry.id, {
     from: 'private', to: 'public', changedBy: req.user.id, note: 'Published by owner',
@@ -153,4 +157,44 @@ export async function unpublish(req, res) {
 export async function history(req, res) {
   const rows = await getVisibilityHistory(req.params.type, req.entry.id);
   res.render('entries/history', { title: `History: ${req.entry.name}`, history: rows, timeAgo });
+}
+
+export function overridePage(req, res) {
+  res.render('entries/override', { errors: {}, values: {} });
+}
+
+export async function requestOverride(req, res) {
+  const url = `/${req.params.type}/${req.entry.id}/override-request`;
+  const { justification } = matchedData(req);
+  // the words come from the server's own check, never from the form
+  const id = res.locals.pendingOverride ? null : await createOverrideRequest(
+    req.params.type, req.entry.id, req.user.id, res.locals.flagged.flaggedWords, justification);
+  req.flash(id ? 'success' : 'error', id
+    ? "Request sent. You'll get a notification when a moderator decides."
+    : 'You already have a request waiting for a moderator.');
+  res.redirect(url);
+}
+
+export function categoryRequestPage(req, res) {
+  res.render('entries/category-request', { errors: {}, values: {} });
+}
+
+export async function requestCategory(req, res) {
+  const url = `/${req.params.type}/${req.entry.id}/category-request`;
+  const name = res.locals.proposedName;
+
+  const nameCheck = await checkText({ name });
+  if (!nameCheck.clean) {
+    req.flash('error', "That category name contains a blocked word, so it can't be suggested.");
+    return res.redirect(url);
+  }
+
+  const { reason } = matchedData(req);
+  const id = res.locals.pendingCategoryRequest
+    ? null
+    : await createCategoryRequest(req.entryType.category.kind, name, reason, req.user.id);
+  req.flash(id ? 'success' : 'error', id
+    ? "Suggestion sent. You'll get a notification when a moderator decides."
+    : 'This name is already waiting for a moderator.');
+  res.redirect(url);
 }

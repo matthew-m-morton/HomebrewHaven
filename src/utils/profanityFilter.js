@@ -1,4 +1,13 @@
 import { getBlockedWords, getAllowedWords } from '../models/wordModel.js';
+import { SHARED_COLUMNS } from '../models/entryTypes.js';
+
+// The text fields of an entry (or of submitted form data)
+export function entryTextFields(type, data) {
+  return Object.fromEntries(
+    [...SHARED_COLUMNS, ...type.columns]
+      .filter((c) => typeof data[c] === 'string' && data[c] !== '')
+      .map((c) => [c, data[c]]));
+}
 
 const TOKEN = /[\p{L}\p{N}']+/gu;  // runs of letters, digits, apostrophes (any language)
 
@@ -9,9 +18,9 @@ const labelFor = (field) => {
 
 // fields: { name: 'text', description: 'text', ... }
 // Returns clean, the list of flagged words, and per-field segments for highlighting
-export async function checkText(fields) {
+export async function checkText(fields, { extraAllowed = [] } = {}) {
   const [blocked, allowed] = await Promise.all([getBlockedWords(), getAllowedWords()]);
-  const allowedSet = new Set(allowed);
+  const allowedSet = new Set([...allowed, ...extraAllowed.map((w) => w.toLowerCase())]);
   const flaggedWords = new Set();
   const flaggedFields = [];
 

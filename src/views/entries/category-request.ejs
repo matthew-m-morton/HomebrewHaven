@@ -1,0 +1,30 @@
+<section class="card form-card stack">
+  <h1>Suggest "<%= proposedName %>" as a <%= kindLabel %></h1>
+  <p>If a moderator approves it, it joins the dropdown for everyone, and every entry using "<%= proposedName %>" as Other moves into it.</p>
+
+  <% if (pendingCategoryRequest) { %>
+    <p>This name is waiting for a moderator (sent <%= timeAgo(pendingCategoryRequest.created_at) %>).</p>
+  <% } else { %>
+    <form method="post" action="/<%= typeSlug %>/<%= entry.id %>/category-request" class="stack" novalidate>
+      <label for="reason">Why should this be a real <%= kindLabel %>?</label>
+      <textarea id="reason" name="reason" rows="4" maxlength="500"><%= values.reason || '' %></textarea>
+      <%- include('../partials/fieldError', { field: 'reason' }) %>
+      <button type="submit">Send suggestion</button>
+    </form>
+  <% } %>
+
+  <% if (pastCategoryRequests.length) { %>
+    <h2>Suggestions for this name</h2>
+    <ul class="history-list">
+      <% pastCategoryRequests.forEach((r) => { %>
+        <li>
+          <strong><%= r.status %></strong> · <%= timeAgo(r.created_at) %>
+          <% if (r.approved_name) { %> · added as "<%= r.approved_name %>"<% } %>
+          <% if (r.moderator_note) { %><br><span class="card-meta">Moderator: <%= r.moderator_note %></span><% } %>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+
+  <a href="/<%= typeSlug %>/<%= entry.id %>">Back to entry</a>
+</section>

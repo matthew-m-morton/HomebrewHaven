@@ -275,3 +275,44 @@ CREATE INDEX IF NOT EXISTS vis_hist_item_idx    ON entry_visibility_history (ite
 CREATE INDEX IF NOT EXISTS vis_hist_monster_idx ON entry_visibility_history (monster_id) WHERE monster_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS vis_hist_class_idx   ON entry_visibility_history (class_id)   WHERE class_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS vis_hist_race_idx    ON entry_visibility_history (race_id)    WHERE race_id IS NOT NULL;
+
+-- ===== FILTER OVERRIDES =====
+CREATE TABLE IF NOT EXISTS filter_override_requests (
+  id             SERIAL PRIMARY KEY,
+  spell_id       INTEGER REFERENCES spells(id) ON DELETE CASCADE,
+  item_id        INTEGER REFERENCES items(id) ON DELETE CASCADE,
+  monster_id     INTEGER REFERENCES monsters(id) ON DELETE CASCADE,
+  class_id       INTEGER REFERENCES character_classes(id) ON DELETE CASCADE,
+  race_id        INTEGER REFERENCES character_races(id) ON DELETE CASCADE,
+  requested_by   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  flagged_words  TEXT[] NOT NULL CHECK (cardinality(flagged_words) > 0),
+  justification  TEXT NOT NULL,
+  status         VARCHAR(10) NOT NULL DEFAULT 'pending'
+                 CHECK (status IN ('pending', 'approved', 'rejected')),
+  moderator_note TEXT,
+  reviewed_by    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  reviewed_at    TIMESTAMPTZ,
+  CONSTRAINT override_one_entry
+    CHECK (num_nonnulls(spell_id, item_id, monster_id, class_id, race_id) = 1),
+  CONSTRAINT override_rejection_has_note
+    CHECK (status <> 'rejected' OR moderator_note IS NOT NULL)
+);
+-- one pending request per entry
+CREATE UNIQUE INDEX IF NOT EXISTS override_pending_spell_idx   ON filter_override_requests (spell_id)   WHERE status = 'pending';
+CREATE UNIQUE INDEX IF NOT EXISTS override_pending_item_idx    ON filter_override_requests (item_id)    WHERE status = 'pending';
+CREATE UNIQUE INDEX IF NOT EXISTS override_pending_monster_idx ON filter_override_requests (monster_id) WHERE status = 'pending';
+CREATE UNIQUE INDEX IF NOT EXISTS override_pending_class_idx   ON filter_override_requests (class_id)   WHERE status = 'pending';
+CREATE UNIQUE INDEX IF NOT EXISTS override_pending_race_idx    ON filter_override_requests (race_id)    WHERE status = 'pending';
+CREATE INDEX IF NOT EXISTS override_status_idx ON filter_override_requests (status, created_at);
+
+-- ===== CATEGORY REQUEST ADDITIONS =====
+ALTER TABLE category_requests ADD COLUMN IF NOT EXISTS approved_name VARCHAR(40);
+
+DO $$
+BEGIN
+  ALTER TABLE category_requests
+    ADD CONSTRAINT category_rejection_has_note
+    CHECK (status <> 'rejected' OR moderator_note IS NOT NULL);
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
