@@ -1,9 +1,9 @@
 <h1>Welcome to Homebrew Haven</h1>
-<section class="card-grid">
+
 <section class="stack">
   <div class="section-header">
     <h2>Recently published</h2>
-    <a href="/browse">Browse all</a>
+    <a class="pill-link" href="/browse">Browse all</a>
   </div>
   <% if (recent.length) { %>
     <div class="card-grid">
@@ -14,5 +14,4 @@
   <% } else { %>
     <p class="card">Nothing has been published yet.</p>
   <% } %>
-</section>
 </section>
